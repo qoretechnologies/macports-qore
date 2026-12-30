@@ -80,8 +80,14 @@ test.args           -n -l ml -l tokenizer -l json -l yaml -e {
     list<int> sq = map $1 * $1, (1, 2, 3);
     if (sq != (1, 4, 9)) { throw "TEST-ERROR", sprintf("got %y", sq); }
     auto caps = ML::ml_get_capabilities();
-    if (!caps.has_onnx || !caps.onnx_providers.size()) {
-        throw "TEST-ERROR", sprintf("missing ONNX providers: %y", caps);
+    if (!caps.has_onnx) {
+        throw "TEST-ERROR", sprintf("missing ONNX support: %y", caps);
+    }
+    list<string> req = ("WebGpuExecutionProvider", "CoreMLExecutionProvider", "CPUExecutionProvider");
+    foreach string p in (req) {
+        if (!inlist(p, caps.onnx_providers)) {
+            throw "TEST-ERROR", sprintf("missing provider %y in %y", p, caps.onnx_providers);
+        }
     }
     printf("MACPORTS_QORE_OK providers=%y tokenizer=%y\n", caps.onnx_providers, get_module_hash().hasKey("tokenizer"));
 }

@@ -58,8 +58,14 @@ jobs:
           qore -V
           qore -n -l ml -l tokenizer -l json -l yaml -e '
             auto caps = ML::ml_get_capabilities();
-            if (!caps.has_onnx || !caps.onnx_providers.size()) {
-                throw "VERIFY-ERROR", sprintf("missing ONNX providers: %y", caps);
+            if (!caps.has_onnx) {
+                throw "VERIFY-ERROR", sprintf("missing ONNX support: %y", caps);
+            }
+            list<string> req = ("WebGpuExecutionProvider", "CoreMLExecutionProvider", "CPUExecutionProvider");
+            foreach string p in (req) {
+                if (!inlist(p, caps.onnx_providers)) {
+                    throw "VERIFY-ERROR", sprintf("missing provider %y in %y", p, caps.onnx_providers);
+                }
             }
             printf("MACPORTS_OK providers=%y tokenizer=%y\n", caps.onnx_providers, get_module_hash().hasKey("tokenizer"));
           '
