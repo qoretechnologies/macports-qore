@@ -114,6 +114,6 @@ jobs:
             done
             exit 1
           }
-          for m in fsevent markdown msgpack process sysconf uuid VssDataProvider kalman geos git magic ncurses odbc openldap sqlite3 ssh ssh2 freetds tar zmq; do
+          for m in fsevent markdown msgpack process sysconf uuid VssDataProvider kalman geos git magic ncurses odbc openldap sqlite3 ssh ssh2 freetds tar zmq cairo grpc imagemagick jni mysql pgsql proj python xmlsec zip pdf amqp; do
             qore -n -l "$m" -e "printf(\"MOD_OK %s\n\", \"$m\");"
           done

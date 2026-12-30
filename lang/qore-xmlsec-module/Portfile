@@ -1,0 +1,47 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-xmlsec 6aa4be3e3fce815ffc98a390001efca0dde5ac5e
+github.tarball_from archive
+name                qore-xmlsec-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         XML Security (xmlsec1) module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+checksums           rmd160  2ddffb20f87603439af52c4275f418edeef59d99 \
+                    sha256  589e3fb4ab69a663ef1ce391493347ab7845752e0521945a0610451d17eed5a3 \
+                    size    75084
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore \
+                    port:libxml2 \
+                    port:xmlsec \
+                    port:openssl3
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix} \
+                    -DOPENSSL_ROOT_DIR=${prefix}/libexec/openssl3
+
+configure.pkg_config_path-prepend \
+                    ${prefix}/libexec/openssl3/lib/pkgconfig
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l xmlsec -e {printf("xmlsec OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib

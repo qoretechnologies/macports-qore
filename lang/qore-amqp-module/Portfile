@@ -1,0 +1,47 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-amqp 815793c272b7ab619a434a1c380f39422a009578
+github.tarball_from archive
+name                qore-amqp-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         AMQP 1.0 messaging module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+checksums           rmd160  eb78a39fd0ac4617dccb5dd4d246e2e12359a106 \
+                    sha256  2c657a5d51971d26aca46f631898e52732b336d7753376d85f7a9e17996da2dd \
+                    size    242349
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore \
+                    port:qpid-proton \
+                    port:libuv \
+                    port:openssl3
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix} \
+                    -DOPENSSL_ROOT_DIR=${prefix}/libexec/openssl3
+
+configure.pkg_config_path-prepend \
+                    ${prefix}/libexec/openssl3/lib/pkgconfig
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l amqp -e {printf("amqp OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib

@@ -1,0 +1,43 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-python 377f45a711f0ad10e1b66fe9edf17071585bf509
+github.tarball_from archive
+name                qore-python-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         Python 3 embedding and interoperability module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+checksums           rmd160  4e25b5ba22f1b65e17c76c5903017c4144597e97 \
+                    sha256  3afc77c4b3cd0670f962c52fa5d50aa3941d70be6103561a51ee03d5f9fc0e61 \
+                    size    451319
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore \
+                    port:python313
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix} \
+                    -DPython3_EXECUTABLE=${prefix}/bin/python3.13 \
+                    -DPython3_ROOT_DIR=${prefix}/Library/Frameworks/Python.framework/Versions/3.13
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l python -e {printf("python OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib

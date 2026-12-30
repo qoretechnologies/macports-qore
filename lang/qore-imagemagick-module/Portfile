@@ -1,0 +1,41 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-imagemagick f55ad4676ccdf573cab2b163e5b9e5b7193d2459
+github.tarball_from archive
+name                qore-imagemagick-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         ImageMagick image processing module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+checksums           rmd160  b5329e07747aa115fc23d1eea77a91f00bcdba66 \
+                    sha256  977eabbf5329c4c693f2fda1861dcc684793867f3f6c93c89929fdf2a3ac7a4c \
+                    size    1456536
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore \
+                    port:ImageMagick
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix}
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l imagemagick -e {printf("imagemagick OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib

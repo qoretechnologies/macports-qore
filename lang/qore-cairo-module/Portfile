@@ -1,0 +1,45 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-cairo 207fc845507381c0873067b810fdf1d07b7095cf
+github.tarball_from archive
+name                qore-cairo-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         Cairo 2D graphics and SVG rendering module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+checksums           rmd160  5b6c497d47e6743bac9531c7a24f43f3e90ae45e \
+                    sha256  1d766e520ce505fe91ec649cf079c61aaab2156d9b27a1ff9f33e1599ef4d60b \
+                    size    338633
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore \
+                    port:cairo \
+                    port:gdk-pixbuf2 \
+                    port:gettext \
+                    path:lib/pkgconfig/glib-2.0.pc:glib2 \
+                    port:librsvg
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix}
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l cairo -e {printf("cairo OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib

@@ -1,0 +1,44 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-jni 9e49dc811afd9578e379dafa73a239150eea90f2
+github.tarball_from archive
+name                qore-jni-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         Java Native Interface (JNI) and JVM integration module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+checksums           rmd160  6124f4dd71896ebf79087c404ca06f3662b02d54 \
+                    sha256  cb3a944f4b7ae525d9ce1b3710991f09fd116861c91f97ec7ea07d229411efcb \
+                    size    160353696
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore \
+                    port:openjdk21
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix} \
+                    -DJAVA_HOME=/Library/Java/JavaVirtualMachines/openjdk21/Contents/Home
+
+configure.env-append JAVA_HOME=/Library/Java/JavaVirtualMachines/openjdk21/Contents/Home
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l jni -e {printf("jni OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib
