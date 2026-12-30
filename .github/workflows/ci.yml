@@ -54,6 +54,8 @@ jobs:
           cat /opt/local/etc/macports/sources.conf
           mkdir -p /tmp/macports-local-archives
           chmod -R a+rX /tmp/macports-local-archives
+          sudo mkdir -p /opt/local/var/macports/incoming/verified
+          sudo cp -f /tmp/macports-local-archives/*/*.tbz2 /opt/local/var/macports/incoming/verified/ 2>/dev/null || true
           sudo tee -a /opt/local/etc/macports/archive_sites.conf >/dev/null <<'EOF'
           name    qore_local_cache
           urls    file:///tmp/macports-local-archives
@@ -64,7 +66,7 @@ jobs:
       - name: Lint Portfiles
         run: |
           export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
-          for p in onnxruntime qore $(cd "$GITHUB_WORKSPACE/lang" && ls -d qore-*-module); do
+          for p in onnxruntime qpid-proton qore $(cd "$GITHUB_WORKSPACE/lang" && ls -d qore-*-module); do
             port lint --nitpick "$p"
           done
 
