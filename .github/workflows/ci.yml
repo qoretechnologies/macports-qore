@@ -28,10 +28,13 @@ jobs:
       - name: Register local ports collection
         run: |
           export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
-          sudo chmod -R a+rX "$GITHUB_WORKSPACE"
-          (cd "$GITHUB_WORKSPACE" && portindex)
+          PORTS_DIR=/opt/local/var/macports/sources/qoretechnologies/macports-qore
+          sudo mkdir -p "$(dirname "$PORTS_DIR")"
+          sudo cp -a "$GITHUB_WORKSPACE" "$PORTS_DIR"
+          sudo chmod -R a+rX "$PORTS_DIR"
+          (cd "$PORTS_DIR" && sudo portindex)
           sudo sed -i '' "1i\\
-          file://$GITHUB_WORKSPACE
+          file://$PORTS_DIR
           " /opt/local/etc/macports/sources.conf
           cat /opt/local/etc/macports/sources.conf
 
