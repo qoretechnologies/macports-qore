@@ -1,0 +1,40 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-uuid 686c8846d42481e245e1ef9778b1295cc8d5bfc6
+github.tarball_from archive
+name                qore-uuid-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         UUID generation and parsing module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+checksums           rmd160  31c48eeb8754b22cefa24474c5e72f98977ff974 \
+                    sha256  98fda87f01124d0dff34624e0879085a8f92772a10f25e3a8385e34f49ddfa19 \
+                    size    105621
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix}
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l uuid -e {printf("uuid OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib

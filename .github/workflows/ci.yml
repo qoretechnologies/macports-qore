@@ -33,7 +33,14 @@ jobs:
           port version
           sudo port -N selfupdate
 
-      - name: Register local ports collection
+      - name: Cache built qore + onnxruntime MacPorts archives
+        id: mp-cache
+        uses: actions/cache@v4
+        with:
+          path: /tmp/macports-local-archives
+          key: macports-qore-arm64-15-${{ hashFiles('devel/onnxruntime/Portfile', 'lang/qore/Portfile') }}
+
+      - name: Register local ports collection and archive cache
         run: |
           export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
           PORTS_DIR=/opt/local/var/macports/sources/qoretechnologies/macports-qore
@@ -45,12 +52,21 @@ jobs:
           file://$PORTS_DIR
           " /opt/local/etc/macports/sources.conf
           cat /opt/local/etc/macports/sources.conf
+          mkdir -p /tmp/macports-local-archives
+          chmod -R a+rX /tmp/macports-local-archives
+          sudo tee -a /opt/local/etc/macports/archive_sites.conf >/dev/null <<'EOF'
+          name    qore_local_cache
+          urls    file:///tmp/macports-local-archives
+          type    tbz2
+          EOF
+          sudo sed -i '' 's/^#*signature_type.*/signature_type none/' /opt/local/etc/macports/macports.conf || true
 
       - name: Lint Portfiles
         run: |
           export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
-          port lint --nitpick onnxruntime
-          port lint --nitpick qore
+          for p in onnxruntime qore $(cd "$GITHUB_WORKSPACE/lang" && ls -d qore-*-module); do
+            port lint --nitpick "$p"
+          done
 
       - name: Install onnxruntime and qore
         run: |
@@ -61,6 +77,11 @@ jobs:
             tail -n 150 /opt/local/var/macports/logs/*_qore/qore/main.log || true
             exit 1
           }
+          for pkg in onnxruntime qore; do
+            mkdir -p "/tmp/macports-local-archives/$pkg"
+            cp -f /opt/local/var/macports/software/"$pkg"/*.tbz2 "/tmp/macports-local-archives/$pkg/" 2>/dev/null || true
+          done
+          chmod -R a+rX /tmp/macports-local-archives
 
       - name: Verify installed qore (ml ONNX + tokenizer + JIT)
         run: |
@@ -80,3 +101,19 @@ jobs:
             printf("MACPORTS_OK providers=%y tokenizer=%y\n", caps.onnx_providers, get_module_hash().hasKey("tokenizer"));
           '
           qore --exec-mode=jit -ne 'printf("%y\n", map $1 * $1, (1, 2, 3));'
+
+      - name: Install and verify Qore 3.0 module ports
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          MODS=$(cd "$GITHUB_WORKSPACE/lang" && ls -d qore-*-module | tr '\n' ' ')
+          echo "Installing modules: $MODS"
+          sudo port -N install $MODS || {
+            for log in /opt/local/var/macports/logs/*_qore-*-module/*/main.log; do
+              echo "=== $log ==="
+              tail -n 60 "$log" || true
+            done
+            exit 1
+          }
+          for m in fsevent markdown msgpack process sysconf uuid vss kalman; do
+            qore -n -l "$m" -e "printf(\"MOD_OK %s\n\", \"$m\");"
+          done
