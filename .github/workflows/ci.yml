@@ -56,7 +56,11 @@ jobs:
         run: |
           export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
           sudo port -N install onnxruntime
-          sudo port -N install qore
+          sudo port -N install qore || {
+            echo "=== qore main.log ==="
+            tail -n 150 /opt/local/var/macports/logs/*_qore/qore/main.log || true
+            exit 1
+          }
 
       - name: Verify installed qore (ml ONNX + tokenizer + JIT)
         run: |
