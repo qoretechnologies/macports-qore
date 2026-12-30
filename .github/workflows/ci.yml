@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-14
     timeout-minutes: 120
     steps:
       - name: Checkout macports-qore
@@ -17,8 +17,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          MACOS_MAJOR=$(sw_vers -productVersion | cut -d. -f1)
+          case "$MACOS_MAJOR" in
+            14) PKG_SUFFIX="14-Sonoma.pkg" ;;
+            15) PKG_SUFFIX="15-Sequoia.pkg" ;;
+            *) echo "Unsupported macOS major version: $MACOS_MAJOR"; exit 1 ;;
+          esac
           PKG_URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/macports/macports-base/releases/latest \
-            | python3 -c 'import sys,json; assets=json.load(sys.stdin)["assets"]; print(next(a["browser_download_url"] for a in assets if "15-Sequoia.pkg" in a["name"]))')
+            | python3 -c "import sys,json; assets=json.load(sys.stdin)['assets']; print(next(a['browser_download_url'] for a in assets if '$PKG_SUFFIX' in a['name']))")
           echo "Downloading $PKG_URL"
           curl -fsSL -o /tmp/MacPorts.pkg "$PKG_URL"
           sudo installer -pkg /tmp/MacPorts.pkg -target /
