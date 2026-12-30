@@ -36,5 +36,5 @@ configure.args-append \
 test.run            yes
 test.cmd            ${prefix}/bin/qore
 test.target
-test.args           -n -l vss -e {printf("vss OK\n");}
+test.args           -n -l VssDataProvider -e {printf("VssDataProvider OK\n");}
 test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib

@@ -114,6 +114,6 @@ jobs:
             done
             exit 1
           }
-          for m in fsevent markdown msgpack process sysconf uuid vss kalman; do
+          for m in fsevent markdown msgpack process sysconf uuid VssDataProvider kalman; do
             qore -n -l "$m" -e "printf(\"MOD_OK %s\n\", \"$m\");"
           done
