@@ -53,6 +53,7 @@ depends_lib-append \
                     port:nghttp2 \
                     port:nghttp3 \
                     port:ngtcp2 \
+                    port:ngtcp2-openssl \
                     port:onnxruntime \
                     port:openssl3 \
                     port:pcre2 \
