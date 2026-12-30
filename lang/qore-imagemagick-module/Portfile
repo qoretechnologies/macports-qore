@@ -29,10 +29,13 @@ depends_build-append \
                     path:bin/pkg-config:pkgconfig
 
 depends_lib-append  port:qore \
-                    port:ImageMagick
+                    port:ImageMagick7
 
 configure.args-append \
-                    -DCMAKE_PREFIX_PATH=${prefix}
+                    -DCMAKE_PREFIX_PATH="${prefix}/lib/ImageMagick7\;${prefix}"
+
+configure.pkg_config_path-prepend \
+                    ${prefix}/lib/ImageMagick7/lib/pkgconfig
 
 test.run            yes
 test.cmd            ${prefix}/bin/qore

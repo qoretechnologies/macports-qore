@@ -109,13 +109,20 @@ jobs:
           export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
           MODS=$(cd "$GITHUB_WORKSPACE/lang" && ls -d qore-*-module | tr '\n' ' ')
           echo "Installing modules: $MODS"
-          sudo port -N install $MODS || {
-            for log in /opt/local/var/macports/logs/*_qore-*-module/*/main.log; do
-              echo "=== $log ==="
-              tail -n 60 "$log" || true
-            done
+          FAILED=""
+          for pkg in $MODS; do
+            if ! sudo port -N install "$pkg"; then
+              echo "=== FAILED: $pkg ==="
+              for log in /opt/local/var/macports/logs/*_"$pkg"/*/main.log; do
+                tail -n 60 "$log" || true
+              done
+              FAILED="$FAILED $pkg"
+            fi
+          done
+          if [ -n "$FAILED" ]; then
+            echo "FAILED_MODULES:$FAILED"
             exit 1
-          }
+          fi
           for m in fsevent markdown msgpack process sysconf uuid VssDataProvider kalman geos git magic ncurses odbc openldap sqlite3 ssh ssh2 freetds tar zmq cairo grpc imagemagick jni mysql pgsql proj python xmlsec zip pdf amqp; do
             qore -n -l "$m" -e "printf(\"MOD_OK %s\n\", \"$m\");"
           done
