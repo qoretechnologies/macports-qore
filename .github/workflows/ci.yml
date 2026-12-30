@@ -14,8 +14,10 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install MacPorts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          PKG_URL=$(curl -fsSL https://api.github.com/repos/macports/macports-base/releases/latest \
+          PKG_URL=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/macports/macports-base/releases/latest \
             | python3 -c 'import sys,json; assets=json.load(sys.stdin)["assets"]; print(next(a["browser_download_url"] for a in assets if "15-Sequoia.pkg" in a["name"]))')
           echo "Downloading $PKG_URL"
           curl -fsSL -o /tmp/MacPorts.pkg "$PKG_URL"
