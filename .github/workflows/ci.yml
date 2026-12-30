@@ -1,0 +1,54 @@
+name: MacPorts CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - name: Checkout macports-qore
+        uses: actions/checkout@v4
+
+      - name: Install MacPorts
+        uses: macports/setup-macports@v1
+
+      - name: Register local ports collection
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          sudo chmod -R a+rX "$GITHUB_WORKSPACE"
+          (cd "$GITHUB_WORKSPACE" && portindex)
+          sudo sed -i '' "1i\\
+          file://$GITHUB_WORKSPACE
+          " /opt/local/etc/macports/sources.conf
+          cat /opt/local/etc/macports/sources.conf
+
+      - name: Lint Portfiles
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          port lint --nitpick onnxruntime
+          port lint --nitpick qore
+
+      - name: Install onnxruntime and qore
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          sudo port -N install onnxruntime
+          sudo port -N install qore
+
+      - name: Verify installed qore (ml ONNX + tokenizer + JIT)
+        run: |
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          qore -V
+          qore -ne '%requires ml
+          %requires tokenizer
+          %requires json
+          %requires yaml
+          auto caps = ML::ml_get_capabilities();
+          if (!caps.has_onnx || !caps.onnx_providers.size()) {
+              throw "VERIFY-ERROR", sprintf("missing ONNX providers: %y", caps);
+          }
+          printf("MACPORTS_OK providers=%y tokenizer=%y\n", caps.onnx_providers, get_module_hash().hasKey("tokenizer"));'
+          qore --exec-mode=jit -ne 'printf("%y\n", map $1 * $1, (1, 2, 3));'

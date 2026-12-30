@@ -1,0 +1,93 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies qore edc15affc86fc1974d934dadb756a2ba6922af89
+github.tarball_from archive
+version             3.0.0-20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT GPL-2+}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         Multithreaded, sandboxable programming language with LLVM JIT and AOT
+long_description    Qore is a dynamic, strongly-typed, multithreaded, embeddable \
+                    programming language with LLVM JIT/AOT compilation, built-in \
+                    JSON/YAML/XML/Arrow/ML (ONNX Runtime)/tokenizer modules, and \
+                    deterministic resource management.
+homepage            https://qore.org
+
+checksums           rmd160  ac81c21290e0c377a5fd5d8ccac4f8d5c4e6f8e4 \
+                    sha256  6fd581660dcde5085ab8f0f5cf505907d11a0fa435d894639a25bb6f0d006e98 \
+                    size    135599748
+
+compiler.cxx_standard 2017
+compiler.thread_local_storage yes
+
+cmake.generator     Ninja
+
+depends_build-append \
+                    port:bison \
+                    port:flex \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append \
+                    port:apache-arrow \
+                    port:brotli \
+                    port:bzip2 \
+                    port:c-ares \
+                    port:eigen3 \
+                    port:gmp \
+                    port:icu \
+                    port:kerberos5 \
+                    port:libiconv \
+                    port:libutf8proc \
+                    port:libyaml \
+                    port:llvm-21 \
+                    port:lz4 \
+                    port:mongo-c-driver \
+                    port:mpfr \
+                    port:nghttp2 \
+                    port:nghttp3 \
+                    port:ngtcp2 \
+                    port:onnxruntime \
+                    port:openssl3 \
+                    port:pcre2 \
+                    port:protobuf3-cpp \
+                    port:tree-sitter \
+                    port:zlib \
+                    port:zstd
+
+configure.args-append \
+                    -DSINGLE_COMPILATION_UNIT=ON \
+                    -DQORE_REQUIRE_SYSTEM_DEPENDENCIES=ON \
+                    -DQORE_WITH_ONNXRUNTIME=ON \
+                    -DQORE_REQUIRE_ONNXRUNTIME=ON \
+                    -DLLVM_DIR=${prefix}/libexec/llvm-21/lib/cmake/llvm \
+                    -DOPENSSL_ROOT_DIR=${prefix}/libexec/openssl3 \
+                    -DCMAKE_PREFIX_PATH="${prefix}/libexec/llvm-21\;${prefix}/libexec/openssl3\;${prefix}"
+
+configure.pkg_config_path-prepend \
+                    ${prefix}/libexec/openssl3/lib/pkgconfig
+
+test.run            yes
+test.cmd            ${cmake.build_dir}/qore
+test.target
+test.args           -n -e {
+    %requires ml
+    %requires tokenizer
+    %requires json
+    %requires yaml
+    list<int> sq = map $1 * $1, (1, 2, 3);
+    if (sq != (1, 4, 9)) { throw "TEST-ERROR", sprintf("got %y", sq); }
+    auto caps = ML::ml_get_capabilities();
+    if (!caps.has_onnx || !caps.onnx_providers.size()) {
+        throw "TEST-ERROR", sprintf("missing ONNX providers: %y", caps);
+    }
+    printf("MACPORTS_QORE_OK providers=%y tokenizer=%y\n", caps.onnx_providers, get_module_hash().hasKey("tokenizer"));
+}
+test.env            DYLD_LIBRARY_PATH=${cmake.build_dir} \
+                    QORE_MODULE_DIR=${cmake.build_dir}/modules/ml:${cmake.build_dir}/modules/tokenizer:${cmake.build_dir}/modules/json:${cmake.build_dir}/modules/yaml:${cmake.build_dir}:${worksrcpath}/qlib
