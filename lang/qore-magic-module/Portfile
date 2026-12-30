@@ -1,0 +1,41 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-magic 885d843fcd05c65c04d21c8040a4ce8b9198b71c
+github.tarball_from archive
+name                qore-magic-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         File type identification (libmagic) module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+checksums           rmd160  94e71bd4ae5471c8ab30cd15f92c719329f9f5eb \
+                    sha256  45c9b43d3cf5533e976a2967eee34f6bc659b2cb208ace11380293b83600311b \
+                    size    78717
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore \
+                    port:file
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix}
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l magic -e {printf("magic OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib

@@ -1,0 +1,41 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-ncurses f2fe002e55fa6d053c8c6ccd84658b71795006a5
+github.tarball_from archive
+name                qore-ncurses-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         Terminal UI (ncurses) module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+checksums           rmd160  d8205f911cc2ac7a45072d774c4edc8bfda3d8de \
+                    sha256  fb11dd0358a55efbea8091f464b98e1c29e0e3e0ccccb55ea01d99f1f5d63468 \
+                    size    6996052
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore \
+                    port:ncurses
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix}
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l ncurses -e {printf("ncurses OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib
