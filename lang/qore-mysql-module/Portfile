@@ -35,8 +35,8 @@ depends_lib-append  port:qore \
 configure.args-append \
                     -DCMAKE_PREFIX_PATH=${prefix} \
                     -DOPENSSL_ROOT_DIR=${prefix}/libexec/openssl3 \
-                    -DMYSQL_INCLUDE_DIR=${prefix}/include/mariadb-10.11/mysql \
-                    -DMYSQL_LIBRARIES=${prefix}/lib/mariadb-10.11/mysql/libmariadb.dylib
+                    -DMySQL_INCLUDE_DIR=${prefix}/include/mariadb-10.11/mysql \
+                    -DMySQL_LIBS=${prefix}/lib/mariadb-10.11/mysql/libmariadb.dylib
 
 configure.pkg_config_path-prepend \
                     ${prefix}/libexec/openssl3/lib/pkgconfig \

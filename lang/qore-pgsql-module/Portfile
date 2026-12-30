@@ -33,7 +33,9 @@ depends_lib-append  port:qore \
 
 configure.args-append \
                     -DCMAKE_PREFIX_PATH=${prefix} \
-                    -DPostgreSQL_ROOT=${prefix}/lib/postgresql17
+                    -DPostgreSQL_ROOT=${prefix}/lib/postgresql17 \
+                    -DPostgreSQL_INCLUDE_DIR=${prefix}/include/postgresql17 \
+                    -DPostgreSQL_LIBRARY=${prefix}/lib/postgresql17/libpq.dylib
 
 configure.pkg_config_path-prepend \
                     ${prefix}/lib/postgresql17/pkgconfig

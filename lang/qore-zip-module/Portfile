@@ -18,9 +18,20 @@ description         ZIP archive (minizip-ng) module for Qore
 long_description    {*}${description}, built for Qore 3.0.
 homepage            https://qore.org
 
-checksums           rmd160  0bcf604402096287b3602052f254ff607596bbea \
+set minizip_rev     947848cb1a05c13adf585498d9d43411af65a3a1
+set minizip_dist    minizip-ng-${minizip_rev}.tar.gz
+
+master_sites-append https://github.com/zlib-ng/minizip-ng/archive/${minizip_rev}.tar.gz?dummy=:minizip
+distfiles-append    ${minizip_dist}:minizip
+
+checksums           ${distname}${extract.suffix} \
+                    rmd160  0bcf604402096287b3602052f254ff607596bbea \
                     sha256  6462077b164646939ef8bc17c3a0873e4f84a2ee74c93facc57fe191bad12eb9 \
-                    size    343337
+                    size    343337 \
+                    ${minizip_dist} \
+                    rmd160  620bf2e46f4277b7cbc419d7ee8baa5ffaefc81d \
+                    sha256  b2c591b601ba44a89e67eb2ca7cf2463f6fcdd268a1deb098d4f8fda987616fc \
+                    size    610988
 
 compiler.cxx_standard 2017
 cmake.generator     Ninja
@@ -29,14 +40,16 @@ depends_build-append \
                     path:bin/pkg-config:pkgconfig
 
 depends_lib-append  port:qore \
-                    port:minizip-ng \
+                    port:bzip2 \
                     port:openssl3 \
                     port:xz \
+                    port:zlib \
                     port:zstd
 
 configure.args-append \
                     -DCMAKE_PREFIX_PATH=${prefix} \
-                    -DOPENSSL_ROOT_DIR=${prefix}/libexec/openssl3
+                    -DOPENSSL_ROOT_DIR=${prefix}/libexec/openssl3 \
+                    -DQORE_MINIZIP_SOURCE_DIR=${workpath}/minizip-ng-${minizip_rev}
 
 configure.pkg_config_path-prepend \
                     ${prefix}/libexec/openssl3/lib/pkgconfig

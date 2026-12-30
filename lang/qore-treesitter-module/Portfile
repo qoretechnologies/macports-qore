@@ -1,0 +1,110 @@
+# -*- coding: utf-8; mode: tcl; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*- vim:fenc=utf-8:ft=tcl:et:sw=4:ts=4:sts=4
+
+PortSystem          1.0
+PortGroup           github 1.0
+PortGroup           cmake 1.1
+
+github.setup        qoretechnologies module-treesitter 2c82cbec6ddcf38aa1af5c9eb2897c8770997018
+github.tarball_from archive
+name                qore-treesitter-module
+version             2.99.20261230
+revision            0
+
+categories          lang
+license             {LGPL-2.1 MIT GPL-2+}
+maintainers         {davidnichols @davidnich} openmaintainer
+
+description         Tree-sitter parsing module for Qore
+long_description    {*}${description}, built for Qore 3.0.
+homepage            https://qore.org
+
+master_sites-append \
+    https://github.com/tree-sitter/tree-sitter-java/archive/refs/tags/v0.23.5.tar.gz?dummy=:ts_java \
+    https://github.com/tree-sitter/tree-sitter-javascript/archive/refs/tags/v0.25.0.tar.gz?dummy=:ts_js \
+    https://github.com/tree-sitter/tree-sitter-json/archive/refs/tags/v0.24.8.tar.gz?dummy=:ts_json \
+    https://github.com/fwcd/tree-sitter-kotlin/archive/refs/tags/0.3.8.tar.gz?dummy=:ts_kotlin \
+    https://github.com/tree-sitter-grammars/tree-sitter-markdown/archive/refs/tags/v0.5.3.tar.gz?dummy=:ts_md \
+    https://github.com/tree-sitter/tree-sitter-python/archive/refs/tags/v0.25.0.tar.gz?dummy=:ts_py \
+    https://github.com/DerekStride/tree-sitter-sql/archive/refs/tags/v0.3.11.tar.gz?dummy=:ts_sql \
+    https://github.com/tree-sitter/tree-sitter-typescript/archive/refs/tags/v0.23.2.tar.gz?dummy=:ts_ts \
+    https://github.com/tree-sitter-grammars/tree-sitter-yaml/archive/refs/tags/v0.7.2.tar.gz?dummy=:ts_yaml
+
+distfiles-append \
+    tree-sitter-java-0.23.5.tar.gz:ts_java \
+    tree-sitter-javascript-0.25.0.tar.gz:ts_js \
+    tree-sitter-json-0.24.8.tar.gz:ts_json \
+    tree-sitter-kotlin-0.3.8.tar.gz:ts_kotlin \
+    tree-sitter-markdown-0.5.3.tar.gz:ts_md \
+    tree-sitter-python-0.25.0.tar.gz:ts_py \
+    tree-sitter-sql-0.3.11.tar.gz:ts_sql \
+    tree-sitter-typescript-0.23.2.tar.gz:ts_ts \
+    tree-sitter-yaml-0.7.2.tar.gz:ts_yaml
+
+checksums           ${distname}${extract.suffix} \
+                    rmd160  add3e6156aeb349191f672595af8377918a59743 \
+                    sha256  091446e3c69ca1f2131294ba0443740fbcd9b0ebbac84599f4acf5558b324171 \
+                    size    1008688 \
+                    tree-sitter-java-0.23.5.tar.gz \
+                    rmd160  7862e4cd6deda72d0500c0bd8475b57fec419c01 \
+                    sha256  cb199e0faae4b2c08425f88cbb51c1a9319612e7b96315a174a624db9bf3d9f0 \
+                    size    214529 \
+                    tree-sitter-javascript-0.25.0.tar.gz \
+                    rmd160  4b2fae7de68d17a4f04d41ec3b3bbf0d69127572 \
+                    sha256  9712fc283d3dc01d996d20b6392143445d05867a7aad76fdd723824468428b86 \
+                    size    309805 \
+                    tree-sitter-json-0.24.8.tar.gz \
+                    rmd160  85f4ec843ea9db2baba23d4c689639e812387688 \
+                    sha256  acf6e8362457e819ed8b613f2ad9a0e1b621a77556c296f3abea58f7880a9213 \
+                    size    39832 \
+                    tree-sitter-kotlin-0.3.8.tar.gz \
+                    rmd160  871eae2343f100051c4148dcebd890896012101f \
+                    sha256  7dd60975786bf9cb4be6a5176f5ccb5fed505f9929a012da30762505b1015669 \
+                    size    1748487 \
+                    tree-sitter-markdown-0.5.3.tar.gz \
+                    rmd160  f3dba82f10baaed2f2e3cb134f0f62f652fd1d42 \
+                    sha256  df845b1ab7c7c163ec57d7fa17170c92b04be199bddab02523636efec5224ab6 \
+                    size    422303 \
+                    tree-sitter-python-0.25.0.tar.gz \
+                    rmd160  ae82edbaaba66ac7da9076e429499cdfffad5c05 \
+                    sha256  4609a3665a620e117acf795ff01b9e965880f81745f287a16336f4ca86cf270c \
+                    size    266095 \
+                    tree-sitter-sql-0.3.11.tar.gz \
+                    rmd160  4849a9bfe7f373eaafbf771964caaa011c1771c4 \
+                    sha256  1fe13cb1e50dd9da9f22aed3cb9430fc9dae05a734a6049926fc12f6d8ecd3ae \
+                    size    106093 \
+                    tree-sitter-typescript-0.23.2.tar.gz \
+                    rmd160  80fe8da44f8986b56c4d9e6e5bec83c85a37ec84 \
+                    sha256  2c4ce711ae8d1218a3b2f899189298159d672870b5b34dff5d937bed2f3e8983 \
+                    size    1032670 \
+                    tree-sitter-yaml-0.7.2.tar.gz \
+                    rmd160  c95d791617743099eda41c2d8de886b4f70cce75 \
+                    sha256  aeaff5731bb8b66c7054c8aed33cd5edea5f4cd2ac71654f3f6c2ba2073d8fac \
+                    size    174516
+
+compiler.cxx_standard 2017
+cmake.generator     Ninja
+
+depends_build-append \
+                    path:bin/pkg-config:pkgconfig
+
+depends_lib-append  port:qore \
+                    port:tree-sitter
+
+configure.args-append \
+                    -DCMAKE_PREFIX_PATH=${prefix} \
+                    -DTREE_SITTER_QORE_SRC_DIR=${prefix}/share/qore/treesitter/tree-sitter-qore/src \
+                    -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER-JAVA=${workpath}/tree-sitter-java-0.23.5 \
+                    -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER-JAVASCRIPT=${workpath}/tree-sitter-javascript-0.25.0 \
+                    -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER-JSON=${workpath}/tree-sitter-json-0.24.8 \
+                    -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER-KOTLIN=${workpath}/tree-sitter-kotlin-0.3.8 \
+                    -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER-MARKDOWN=${workpath}/tree-sitter-markdown-0.5.3 \
+                    -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER-PYTHON=${workpath}/tree-sitter-python-0.25.0 \
+                    -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER-SQL=${workpath}/tree-sitter-sql-0.3.11 \
+                    -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER-TYPESCRIPT=${workpath}/tree-sitter-typescript-0.23.2 \
+                    -DFETCHCONTENT_SOURCE_DIR_TREE-SITTER-YAML=${workpath}/tree-sitter-yaml-0.7.2
+
+test.run            yes
+test.cmd            ${prefix}/bin/qore
+test.target
+test.args           -n -l treesitter -e {printf("treesitter OK\n");}
+test.env            QORE_MODULE_DIR=${cmake.build_dir}:${worksrcpath}/qlib

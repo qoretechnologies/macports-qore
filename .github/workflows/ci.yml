@@ -66,7 +66,7 @@ jobs:
       - name: Lint Portfiles
         run: |
           export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
-          for p in onnxruntime qpid-proton qore $(cd "$GITHUB_WORKSPACE/lang" && ls -d qore-*-module); do
+          for p in onnxruntime qpid-proton cnats qore $(cd "$GITHUB_WORKSPACE/lang" && ls -d qore-*-module); do
             port lint --nitpick "$p"
           done
 
@@ -123,6 +123,6 @@ jobs:
             echo "FAILED_MODULES:$FAILED"
             exit 1
           fi
-          for m in fsevent markdown msgpack process sysconf uuid VssDataProvider kalman geos git magic ncurses odbc openldap sqlite3 ssh ssh2 freetds tar zmq cairo grpc imagemagick jni mysql pgsql proj python xmlsec zip pdf amqp; do
+          for m in fsevent markdown msgpack process sysconf uuid VssDataProvider kalman geos git magic ncurses odbc openldap sqlite3 ssh ssh2 freetds tar zmq cairo grpc imagemagick jni mysql pgsql proj python xmlsec zip pdf amqp nats treesitter xml; do
             qore -n -l "$m" -e "printf(\"MOD_OK %s\n\", \"$m\");"
           done
