@@ -6,7 +6,7 @@ PortGroup           cmake 1.1
 
 github.setup        qoretechnologies qore edc15affc86fc1974d934dadb756a2ba6922af89
 github.tarball_from archive
-version             3.0.0-20261230
+version             2.99.20261230
 revision            0
 
 categories          lang
@@ -76,11 +76,7 @@ configure.pkg_config_path-prepend \
 test.run            yes
 test.cmd            ${cmake.build_dir}/qore
 test.target
-test.args           -n -e {
-    %requires ml
-    %requires tokenizer
-    %requires json
-    %requires yaml
+test.args           -n -l ml -l tokenizer -l json -l yaml -e {
     list<int> sq = map $1 * $1, (1, 2, 3);
     if (sq != (1, 4, 9)) { throw "TEST-ERROR", sprintf("got %y", sq); }
     auto caps = ML::ml_get_capabilities();

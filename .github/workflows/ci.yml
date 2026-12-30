@@ -14,7 +14,16 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install MacPorts
-        uses: macports/setup-macports@v1
+        run: |
+          PKG_URL=$(curl -fsSL https://api.github.com/repos/macports/macports-base/releases/latest \
+            | python3 -c 'import sys,json; assets=json.load(sys.stdin)["assets"]; print(next(a["browser_download_url"] for a in assets if "15-Sequoia.pkg" in a["name"]))')
+          echo "Downloading $PKG_URL"
+          curl -fsSL -o /tmp/MacPorts.pkg "$PKG_URL"
+          sudo installer -pkg /tmp/MacPorts.pkg -target /
+          rm -f /tmp/MacPorts.pkg
+          export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          port version
+          sudo port -N selfupdate
 
       - name: Register local ports collection
         run: |
@@ -42,13 +51,11 @@ jobs:
         run: |
           export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
           qore -V
-          qore -ne '%requires ml
-          %requires tokenizer
-          %requires json
-          %requires yaml
-          auto caps = ML::ml_get_capabilities();
-          if (!caps.has_onnx || !caps.onnx_providers.size()) {
-              throw "VERIFY-ERROR", sprintf("missing ONNX providers: %y", caps);
-          }
-          printf("MACPORTS_OK providers=%y tokenizer=%y\n", caps.onnx_providers, get_module_hash().hasKey("tokenizer"));'
+          qore -n -l ml -l tokenizer -l json -l yaml -e '
+            auto caps = ML::ml_get_capabilities();
+            if (!caps.has_onnx || !caps.onnx_providers.size()) {
+                throw "VERIFY-ERROR", sprintf("missing ONNX providers: %y", caps);
+            }
+            printf("MACPORTS_OK providers=%y tokenizer=%y\n", caps.onnx_providers, get_module_hash().hasKey("tokenizer"));
+          '
           qore --exec-mode=jit -ne 'printf("%y\n", map $1 * $1, (1, 2, 3));'
